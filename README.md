@@ -7,9 +7,13 @@ Shows right inside claude.ai:
 - **Red warning** when the cache has expired and your next message has to re-read the whole chat
 - **Usage bars** for the session (5 hours), the week and Fable below the message box
 
-| Cache warm | Cache expired |
-|---|---|
-| ![Cache timer](images/cache-timer.png) | ![Cache expired](images/cache-expired.png) |
+**Cache warm:** the timer shows how long the next message stays cheap.
+
+![Cache timer](images/cache-timer.png)
+
+**Cache expired:** the red badge warns before you send an expensive message.
+
+![Cache expired](images/cache-expired.png)
 
 ## What's different in this fork
 
