@@ -15,17 +15,6 @@ Shows right inside claude.ai:
 
 ![Cache expired](images/cache-expired.png)
 
-## What's different in this fork
-
-Fork of [swap407/claude-counter](https://github.com/swap407/claude-counter), which builds on [she-llac/claude-counter](https://github.com/she-llac/claude-counter). Changes:
-
-| Change | Why |
-|---|---|
-| Cache timer 60 min instead of 5 min | Measured on 2026-12-12: cache still warm after 55 min, expired after 65 min (claude.ai chat, paid plan) |
-| Red "Cache expired" badge in the title bar | So nobody sends an expensive message into a cold chat without noticing |
-| Context window: unknown models default to 1M | Opus 5.5, Fable 5.x and Sonnet 5.5 have 1M in chat; only older models are listed as smaller |
-| Fallback anchor for the title bar | claude.ai renamed the title element; without it the timer didn't show |
-
 ## Install
 
 Recommended: the **userscript**. Install once, updates come automatically from this repo.
@@ -51,6 +40,17 @@ Recommended: the **userscript**. Install once, updates come automatically from t
 4. Reload claude.ai.
 
 If you already have another Claude Counter extension installed, disable it first, or you'll see two counters.
+
+## What's different in this fork
+
+Fork of [swap407/claude-counter](https://github.com/swap407/claude-counter), which builds on [she-llac/claude-counter](https://github.com/she-llac/claude-counter). Changes:
+
+| Change | Why |
+|---|---|
+| Cache timer 60 min instead of 5 min | Measured on 2026-12-12: cache still warm after 55 min, expired after 65 min (claude.ai chat, paid plan) |
+| Red "Cache expired" badge in the title bar | So nobody sends an expensive message into a cold chat without noticing |
+| Context window: unknown models default to 1M | Opus 5.5, Fable 5.x and Sonnet 5.5 have 1M in chat; only older models are listed as smaller |
+| Fallback anchor for the title bar | claude.ai renamed the title element; without it the timer didn't show |
 
 ## Usage
 
