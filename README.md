@@ -27,21 +27,42 @@ Signed by Mozilla, updates install automatically.
 
 ### Chrome / Edge
 
-**Option A: with automatic updates (recommended)**
+Takes about 3 minutes. You only need Chrome itself, no extra add-ons.
+
+**1. Download and unzip**
+
+1. Click **[claude-counter-chrome.zip](https://github.com/hendrikpeters/claude-counter/releases/latest/download/claude-counter-chrome.zip)** to download it.
+2. Open your **Downloads** folder.
+   - **Windows:** right-click the zip > **Extract All…** > **Extract**.
+   - **Mac:** double-click the zip.
+3. You now have a folder called **claude-counter**. Move it somewhere you'll keep it, e.g. **Documents**. Don't delete or move it later, Chrome loads the extension from there.
+
+**2. Load it into Chrome**
+
+1. Click into Chrome's address bar, type `chrome://extensions` and press Enter.
+   (Or: the **⋮** menu top right > **Extensions** > **Manage Extensions**.)
+2. Top right of that page: turn on the **Developer mode** switch.
+3. Three new buttons appear top left. Click **Load unpacked**.
+4. In the window that opens, go to the **claude-counter** folder from step 1, click it once and click **Select folder** (Mac: **Select**).
+   Pick the folder that directly contains `manifest.json`, not a folder around it.
+5. The card **Claude Counter (60-min cache)** now shows in the list. Done.
+6. Reload claude.ai.
+
+Optional: click the puzzle icon 🧩 next to the address bar and the pin next to Claude Counter to keep its icon visible (click it for settings).
+
+**Edge:** same steps, but type `edge://extensions`. The **Developer mode** switch is in the left sidebar, **Load unpacked** at the top.
+
+**Updating:** download the new zip, replace the contents of your **claude-counter** folder with the new files, then on `chrome://extensions` click the round arrow ⟳ on the Claude Counter card.
+
+<details>
+<summary>Prefer automatic updates? Use the userscript instead</summary>
 
 1. Install the [Violentmonkey](https://chromewebstore.google.com/detail/violentmonkey/jinjaccalgkegednnccohejagnlnfdag) extension.
-2. In `chrome://extensions` (or `edge://extensions`), open Violentmonkey's **Details** and turn on **Allow user scripts**.
+2. On `chrome://extensions`, open Violentmonkey's **Details** and turn on **Allow user scripts**.
 3. Click **[Install the script](https://raw.githubusercontent.com/hendrikpeters/claude-counter/main/userscript/claude-counter.user.js)** and confirm **Install**.
 4. Reload claude.ai.
 
-**Option B: as a regular extension, no extra add-on**
-
-1. Download **[claude-counter-chrome.zip](https://github.com/hendrikpeters/claude-counter/releases/latest/download/claude-counter-chrome.zip)** and unzip it to a folder you'll keep (e.g. Documents).
-2. Open `chrome://extensions` (or `edge://extensions`) and turn on **Developer mode** (top right).
-3. Click **Load unpacked** and select the `claude-counter` folder.
-4. Reload claude.ai.
-
-Option B does not update itself. For a new version, repeat steps 1 and 3 (replace the folder, then click the reload icon on the extension card). Don't delete or move the folder, or the extension stops working.
+</details>
 
 ### Safari (Mac)
 
