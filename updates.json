@@ -1,0 +1,12 @@
+{
+  "addons": {
+    "claude-counter-60min@hendrikpeters.github.io": {
+      "updates": [
+        {
+          "version": "0.5.7",
+          "update_link": "https://github.com/hendrikpeters/claude-counter/releases/download/v0.5.7/claude-counter.xpi"
+        }
+      ]
+    }
+  }
+}
