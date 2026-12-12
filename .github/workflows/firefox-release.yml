@@ -1,7 +1,7 @@
 # Builds, signs (Mozilla, unlisted) and publishes the Firefox add-on.
 # Trigger: push a tag like v0.5.8 whose number matches "version" in manifest.json.
 # Needs repo secrets AMO_JWT_ISSUER and AMO_JWT_SECRET (addons.mozilla.org > Developer Hub > API keys).
-name: Firefox release
+name: Release (Firefox signed + Chrome zip)
 
 on:
   push:
@@ -38,13 +38,19 @@ jobs:
               "README.md" "package.json" "updates.json" "*.png"
           mv dist/*.xpi dist/claude-counter.xpi
 
+      - name: Build Chrome / Edge zip (load unpacked)
+        run: |
+          mkdir -p dist/claude-counter
+          cp -r manifest.json src icons LICENSE THIRD_PARTY_NOTICES.md dist/claude-counter/
+          (cd dist && zip -qr claude-counter-chrome.zip claude-counter)
+
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="v${{ steps.v.outputs.version }}"
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --notes "Signed Firefox add-on. Click claude-counter.xpi to install."
-          gh release upload "$TAG" dist/claude-counter.xpi --clobber
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --notes "Firefox: click claude-counter.xpi. Chrome/Edge: download claude-counter-chrome.zip, see README."
+          gh release upload "$TAG" dist/claude-counter.xpi dist/claude-counter-chrome.zip --clobber
 
       - name: Update updates.json (Firefox auto-update)
         run: |

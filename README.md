@@ -27,12 +27,21 @@ Signed by Mozilla, updates install automatically.
 
 ### Chrome / Edge
 
+**Option A: with automatic updates (recommended)**
+
 1. Install the [Violentmonkey](https://chromewebstore.google.com/detail/violentmonkey/jinjaccalgkegednnccohejagnlnfdag) extension.
 2. In `chrome://extensions` (or `edge://extensions`), open Violentmonkey's **Details** and turn on **Allow user scripts**.
 3. Click **[Install the script](https://raw.githubusercontent.com/hendrikpeters/claude-counter/main/userscript/claude-counter.user.js)** and confirm **Install**.
 4. Reload claude.ai.
 
-Updates install automatically.
+**Option B: as a regular extension, no extra add-on**
+
+1. Download **[claude-counter-chrome.zip](https://github.com/hendrikpeters/claude-counter/releases/latest/download/claude-counter-chrome.zip)** and unzip it to a folder you'll keep (e.g. Documents).
+2. Open `chrome://extensions` (or `edge://extensions`) and turn on **Developer mode** (top right).
+3. Click **Load unpacked** and select the `claude-counter` folder.
+4. Reload claude.ai.
+
+Option B does not update itself. For a new version, repeat steps 1 and 3 (replace the folder, then click the reload icon on the extension card). Don't delete or move the folder, or the extension stops working.
 
 ### Safari (Mac)
 
