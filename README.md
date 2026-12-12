@@ -17,29 +17,31 @@ Shows right inside claude.ai:
 
 ## Install
 
-Recommended: the **userscript**. Install once, updates come automatically from this repo.
+### Firefox: one click
 
-### Firefox
-
-1. Install the [Violentmonkey](https://addons.mozilla.org/firefox/addon/violentmonkey/) add-on.
-2. Open [the script](https://raw.githubusercontent.com/hendrikpeters/claude-counter/main/userscript/claude-counter.user.js) and click **Install**.
+1. Click **[Install for Firefox](https://github.com/hendrikpeters/claude-counter/releases/latest/download/claude-counter.xpi)**.
+2. Confirm **Continue to installation** and **Add**.
 3. Reload claude.ai.
+
+Signed by Mozilla, updates install automatically.
 
 ### Chrome / Edge
 
 1. Install the [Violentmonkey](https://chromewebstore.google.com/detail/violentmonkey/jinjaccalgkegednnccohejagnlnfdag) extension.
-2. In `chrome://extensions`, open Violentmonkey's **Details** and turn on **Allow user scripts** (Chrome only, required since Manifest V3).
-3. Open [the script](https://raw.githubusercontent.com/hendrikpeters/claude-counter/main/userscript/claude-counter.user.js) and click **Install**.
+2. In `chrome://extensions` (or `edge://extensions`), open Violentmonkey's **Details** and turn on **Allow user scripts**.
+3. Click **[Install the script](https://raw.githubusercontent.com/hendrikpeters/claude-counter/main/userscript/claude-counter.user.js)** and confirm **Install**.
 4. Reload claude.ai.
+
+Updates install automatically.
 
 ### Safari (Mac)
 
 1. Install the [Userscripts](https://apps.apple.com/app/userscripts/id1463298887) app from the Mac App Store.
 2. Safari > Settings > Extensions: enable **Userscripts** and allow it on claude.ai.
-3. Open [the script](https://raw.githubusercontent.com/hendrikpeters/claude-counter/main/userscript/claude-counter.user.js), click the Userscripts icon in the toolbar and choose **Install**.
+3. Open **[the script](https://raw.githubusercontent.com/hendrikpeters/claude-counter/main/userscript/claude-counter.user.js)**, click the Userscripts icon in the toolbar and choose **Install**.
 4. Reload claude.ai.
 
-If you already have another Claude Counter extension installed, disable it first, or you'll see two counters.
+If you already have another Claude Counter installed, disable it first, or you'll see two counters.
 
 ## What's different in this fork
 

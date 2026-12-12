@@ -1,0 +1,65 @@
+# Builds, signs (Mozilla, unlisted) and publishes the Firefox add-on.
+# Trigger: push a tag like v0.5.8 whose number matches "version" in manifest.json.
+# Needs repo secrets AMO_JWT_ISSUER and AMO_JWT_SECRET (addons.mozilla.org > Developer Hub > API keys).
+name: Firefox release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Read version
+        id: v
+        run: echo "version=$(node -p "require('./manifest.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Sign with Mozilla (unlisted)
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          npx --yes web-ext@8 sign \
+            --channel=unlisted \
+            --source-dir=. \
+            --artifacts-dir=dist \
+            --ignore-files ".github/**" "images/**" "scripts/**" "userscript/**" "dist/**" \
+              "README.md" "package.json" "updates.json" "*.png"
+          mv dist/*.xpi dist/claude-counter.xpi
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v${{ steps.v.outputs.version }}"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --notes "Signed Firefox add-on. Click claude-counter.xpi to install."
+          gh release upload "$TAG" dist/claude-counter.xpi --clobber
+
+      - name: Update updates.json (Firefox auto-update)
+        run: |
+          V="${{ steps.v.outputs.version }}"
+          git fetch origin main
+          git checkout -B main origin/main
+          node -e '
+            const v = process.argv[1];
+            const id = require("./manifest.json").browser_specific_settings.gecko.id;
+            const url = `https://github.com/hendrikpeters/claude-counter/releases/download/v${v}/claude-counter.xpi`;
+            const out = { addons: { [id]: { updates: [ { version: v, update_link: url } ] } } };
+            require("fs").writeFileSync("updates.json", JSON.stringify(out, null, 2) + "\n");
+          ' "$V"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add updates.json
+          git commit -m "updates.json: v$V" || exit 0
+          git push origin HEAD:main
