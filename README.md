@@ -17,15 +17,17 @@ Shows right inside claude.ai:
 
 ## Install
 
-### Firefox: one click
+**Recommended: Firefox or Chrome / Edge.** Safari works too, via a free helper app.
+
+### Firefox (recommended)
+
+One click, updates install automatically.
 
 1. Click **[Install for Firefox](https://github.com/hendrikpeters/claude-counter/releases/latest/download/claude-counter.xpi)**.
 2. Confirm **Continue to installation** and **Add**.
 3. Reload claude.ai.
 
-Signed by Mozilla, updates install automatically.
-
-### Chrome / Edge
+### Chrome / Edge (recommended)
 
 Takes about 3 minutes. You only need Chrome itself, no extra add-ons.
 
@@ -65,6 +67,8 @@ Optional: click the puzzle icon 🧩 next to the address bar and the pin next to
 </details>
 
 ### Safari (Mac)
+
+Safari can't load extensions from a file, so it runs the script through the free, open-source [Userscripts](https://github.com/quoid/userscripts) app. Updates install automatically.
 
 1. Install the [Userscripts](https://apps.apple.com/app/userscripts/id1463298887) app from the Mac App Store.
 2. Safari > Settings > Extensions: enable **Userscripts** and allow it on claude.ai.
