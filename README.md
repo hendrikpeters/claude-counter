@@ -1,98 +1,69 @@
-<p align="center">
-  <img src="./icons/icon128.png" width="96" height="96" alt="Claude Counter logo">
-</p>
+# Claude Counter (60-min cache)
 
-<h1 align="center">Claude Counter (swap407)</h1>
+Shows right inside claude.ai:
 
-<p align="center">
-  Token count, cache timer and usage bars for claude.ai.<br>
-  Browser extension (Chrome, Edge, Firefox) and userscript.
-</p>
+- **Token count** of the current chat, with a bar against the context window
+- **Cache timer**: how long the chat stays in the prompt cache ("cached for 59:12")
+- **Red warning** when the cache has expired and your next message has to re-read the whole chat
+- **Usage bars** for the session (5 hours), the week and Fable below the message box
 
-<p align="center">
-  <img src="https://img.shields.io/github/manifest-json/v/swap407/claude-counter?label=version&color=d97757" alt="version">
-  <img src="https://img.shields.io/github/license/swap407/claude-counter?color=d97757" alt="MIT license">
-  <img src="https://img.shields.io/github/last-commit/swap407/claude-counter?color=d97757" alt="last commit">
-</p>
+| Cache warm | Cache expired |
+|---|---|
+| ![Cache timer](images/cache-timer.png) | ![Cache expired](images/cache-expired.png) |
 
-Fork of [she-llac/claude-counter](https://github.com/she-llac/claude-counter), updated for the redesigned claude.ai and extended with settings, notifications and per-model limits.
+## What's different in this fork
 
-<p align="center">
-  <img src="./screenshot.png" width="600" alt="In a chat: token count and cache timer next to the title, session and weekly usage bars below the message box">
-</p>
-<p align="center">
-  <img src="./screenshot-new-chat.png" width="600" alt="New chat page: session and weekly usage bars inside the message box">
-</p>
+Fork of [swap407/claude-counter](https://github.com/swap407/claude-counter), which builds on [she-llac/claude-counter](https://github.com/she-llac/claude-counter). Changes:
 
-## Features
+| Change | Why |
+|---|---|
+| Cache timer 60 min instead of 5 min | Measured on 2026-12-12: cache still warm after 55 min, expired after 65 min (claude.ai chat, paid plan) |
+| Red "Cache expired" badge in the title bar | So nobody sends an expensive message into a cold chat without noticing |
+| Context window: unknown models default to 1M | Opus 5.5, Fable 5.x and Sonnet 5.5 have 1M in chat; only older models are listed as smaller |
+| Fallback anchor for the title bar | claude.ai renamed the title element; without it the timer didn't show |
 
-- **Token count**: approximate token count for the current conversation, with a mini bar against the context window. Hover for a breakdown (your messages, Claude's replies, tool calls and results, attached files) and the model.
-- **Cache timer**: countdown showing how long the conversation stays cached (cheaper to continue). It turns amber in the last minute.
-- **Usage bars**: session (5-hour) and weekly (7-day) usage from Claude's own API, with reset countdowns. Per-model weekly limits (e.g. Fable) get their own bar. Hover a bar for the exact reset date and time.
-- **Survives reloads**: the last known usage is shown (dimmed) right away after a reload, until claude.ai confirms fresh numbers.
-- **Works with the new claude.ai reply transport**: on accounts where replies arrive over Connect RPC instead of `/completion` streaming, the bars and token count refresh after each reply.
-- **Notifications (optional)**: when usage reaches 75% and 90%, when a window resets, before a reset if under half is used, and when the prompt cache is about to expire while the tab is in the background.
-- **Settings**: right-click the counter (or click the extension's toolbar icon) to show or hide parts, switch to compact labels, show reset times as a clock instead of a countdown, set the context bar scale (200k, 500k, 1M), and turn notifications on.
+## Install
 
-## Installation
+Recommended: the **userscript**. Install once, updates come automatically from this repo.
 
-**Chrome / Edge / Chromium**
+### Firefox
 
-1. Download this repository ([zip](https://github.com/swap407/claude-counter/archive/refs/heads/main.zip)) and unzip it, or `git clone` it
-2. Go to `chrome://extensions` and turn on **Developer mode**
-3. Click **Load unpacked** and select the folder that contains `manifest.json`
+1. Install the [Violentmonkey](https://addons.mozilla.org/firefox/addon/violentmonkey/) add-on.
+2. Open [the script](https://raw.githubusercontent.com/hendrikpeters/claude-counter/main/userscript/claude-counter.user.js) and click **Install**.
+3. Reload claude.ai.
 
-**Firefox**
+### Chrome / Edge
 
-1. Download or clone this repository
-2. Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…**, and select `manifest.json`
+1. Install the [Violentmonkey](https://chromewebstore.google.com/detail/violentmonkey/jinjaccalgkegednnccohejagnlnfdag) extension.
+2. In `chrome://extensions`, open Violentmonkey's **Details** and turn on **Allow user scripts** (Chrome only, required since Manifest V3).
+3. Open [the script](https://raw.githubusercontent.com/hendrikpeters/claude-counter/main/userscript/claude-counter.user.js) and click **Install**.
+4. Reload claude.ai.
 
-**Userscript** (Tampermonkey, Violentmonkey)
+### Safari (Mac)
 
-1. Open [`claude-counter.user.js`](https://raw.githubusercontent.com/swap407/claude-counter/main/userscript/claude-counter.user.js) and install it. Updates come from this repository's `main` branch.
+1. Install the [Userscripts](https://apps.apple.com/app/userscripts/id1463298887) app from the Mac App Store.
+2. Safari > Settings > Extensions: enable **Userscripts** and allow it on claude.ai.
+3. Open [the script](https://raw.githubusercontent.com/hendrikpeters/claude-counter/main/userscript/claude-counter.user.js), click the Userscripts icon in the toolbar and choose **Install**.
+4. Reload claude.ai.
 
-## How it works
+If you already have another Claude Counter extension installed, disable it first, or you'll see two counters.
 
-- Intercepts Claude's API responses to read conversation data and usage info
-- Uses a vendored tokenizer (`o200k_base`) for approximate token counting. Claude's own tokenizer isn't public, so counts are estimates, and they exclude the system prompt and context Claude adds itself (e.g. web search results)
-- Uses Claude's `/usage` endpoint plus live `message_limit` events from reply streams, which carry exact, unrounded utilization
-- Watches for DOM changes to place the UI as you navigate
+## Usage
+
+- **Settings:** right-click the usage bars or the token count.
+- **Context bar scale:** leave it on **Auto**.
+- **Hover** over the token count, the timer or the red badge for details.
+
+## What the display means
+
+- **cached for mm:ss:** while the timer runs, your next message is cheap. Every reply from Claude resets it to 60:00.
+- **⚠ Cache expired:** your next message re-reads the whole chat plus the system prompt. In long chats, ask Claude for a summary and start a new chat instead.
+- The token count is an estimate and excludes the system prompt, which adds a large fixed amount to every request.
 
 ## Troubleshooting
 
-If the counter disappears after a claude.ai update, open DevTools (F12) on claude.ai, go to the **Console** tab and run:
-
-```js
-dispatchEvent(new Event('cc:debug'))
-```
-
-It prints which page elements the counter can and can't find, and the current state. Include that output when reporting a problem. All page selectors are in [`src/content/constants.js`](./src/content/constants.js).
-
-## Development
-
-The extension sources live in `src/`. The userscript is generated from them, so write changes once in `src/` and rebuild:
-
-```sh
-npm run build   # regenerate userscript/claude-counter.user.js
-npm run check   # fail if the userscript is out of date
-```
-
-No dependencies are needed beyond Node.js 18+.
-
-## Privacy
-
-- All data stays local: no external servers, no tracking
-- Reads your `lastActiveOrg` cookie to query Claude's `/usage` endpoint
-- Makes requests only to `claude.ai`
-- Settings and the last usage snapshot are kept in claude.ai's `localStorage`
-- Notifications are shown by your browser and are only enabled if you turn them on
-
-## Credits
-
-- Token counting via [gpt-tokenizer](https://github.com/niieani/gpt-tokenizer) (MIT)
-- Inspired by [Claude Usage Tracker](https://github.com/lugia19/Claude-Usage-Extension) by lugia19
-- Per-model limits, exact reset times and notifications build on ideas from pull requests #53, #14 and #23 to the original repository
+If nothing shows up: open the console (`F12`), run `dispatchEvent(new Event('cc:debug'))` and open an issue with the output.
 
 ## License
 
-MIT
+MIT, see [LICENSE](LICENSE). Original code by she-llac and swap407.

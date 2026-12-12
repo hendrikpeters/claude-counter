@@ -1,15 +1,19 @@
 {
   "manifest_version": 3,
-  "name": "Claude Counter (swap407)",
+  "name": "Claude Counter (60-min cache)",
   "version": "0.5.0",
   "browser_specific_settings": {
     "gecko": {
-      "id": "{236c6889-52b6-4454-bc4b-5a2ad18effa2}",
+      "id": "claude-counter-60min@upsters.de",
       "strict_min_version": "142.0",
-      "data_collection_permissions": { "required": ["none"] }
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
     }
   },
-  "homepage_url": "https://github.com/swap407/claude-counter",
+  "homepage_url": "https://github.com/hendrikpeters/claude-counter",
   "description": "Shows ~token count, cache timer, and native session/weekly usage bars on claude.ai.",
   "icons": {
     "16": "icons/icon16.png",
@@ -21,7 +25,9 @@
   },
   "background": {
     "service_worker": "src/background.js",
-    "scripts": ["src/background.js"]
+    "scripts": [
+      "src/background.js"
+    ]
   },
   "action": {
     "default_title": "Claude Counter (swap407) settings",
@@ -35,8 +41,12 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://claude.ai/*"],
-      "css": ["src/styles.css"],
+      "matches": [
+        "https://claude.ai/*"
+      ],
+      "css": [
+        "src/styles.css"
+      ],
       "js": [
         "src/content/constants.js",
         "src/content/format.js",
@@ -54,8 +64,12 @@
   ],
   "web_accessible_resources": [
     {
-      "resources": ["src/injected/bridge.js"],
-      "matches": ["https://claude.ai/*"]
+      "resources": [
+        "src/injected/bridge.js"
+      ],
+      "matches": [
+        "https://claude.ai/*"
+      ]
     }
   ]
 }

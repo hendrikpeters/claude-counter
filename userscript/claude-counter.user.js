@@ -1,11 +1,11 @@
 // ==UserScript==
-// @name         Claude Counter (swap407)
-// @namespace    https://github.com/swap407/claude-counter
-// @version      0.5.0-userscript
+// @name         Claude Counter (60-min cache)
+// @namespace    https://github.com/hendrikpeters/claude-counter
+// @version      0.5.6
 // @description  Shows token count, cache timer, and usage bars on claude.ai.
-// @homepageURL  https://github.com/swap407/claude-counter
-// @updateURL    https://raw.githubusercontent.com/swap407/claude-counter/main/userscript/claude-counter.user.js
-// @downloadURL  https://raw.githubusercontent.com/swap407/claude-counter/main/userscript/claude-counter.user.js
+// @homepageURL  https://github.com/hendrikpeters/claude-counter
+// @updateURL    https://raw.githubusercontent.com/hendrikpeters/claude-counter/main/userscript/claude-counter.user.js
+// @downloadURL  https://raw.githubusercontent.com/hendrikpeters/claude-counter/main/userscript/claude-counter.user.js
 // @match        https://claude.ai/*
 // @run-at       document-start
 // @grant        none
@@ -271,14 +271,15 @@
 		CHAT_HEADER: '[data-testid="chat-header"]',
 		CHAT_TITLE: '[data-testid="chat-title-split"]',
 		// Either the legacy title menu or the newer split title button
-		HEADER_ANCHOR: '[data-testid="chat-menu-trigger"], [data-testid="chat-title-split"]',
+		// (chat-header as fallback in case claude.ai renames the title test id)
+		HEADER_ANCHOR: '[data-testid="chat-menu-trigger"], [data-testid="chat-title-split"], [data-testid="chat-header"]',
 		// Either the model selector or the editor (the composer host is derived from the editor)
 		USAGE_ANCHOR: '[data-testid="model-selector-dropdown"], [data-testid="chat-input"]',
 		BRIDGE_SCRIPT_ID: 'cc-bridge-script'
 	});
 
 	CC.CONST = Object.freeze({
-		CACHE_WINDOW_MS: 5 * 60 * 1000,
+		CACHE_WINDOW_MS: 60 * 60 * 1000, // claude.ai chat: measured ~60 min (test on 2026-12-12)
 		DEFAULT_CONTEXT_LIMIT_TOKENS: 200000,
 		STORAGE_PREFIX: 'claudeCounter:',
 		// Usage snapshots older than this are not shown after a reload
@@ -1119,7 +1120,12 @@
 		const override = Number(CC.settings.get('contextLimit'));
 		if (Number.isFinite(override) && override > 0) return override;
 		if (model && /(\[1m\]|-1m\b|1m-context)/i.test(model)) return 1000000;
-		return CC.CONST.DEFAULT_CONTEXT_LIMIT_TOKENS;
+		// Chat context windows per support.claude.com (Dec 2026).
+		// Known smaller windows are listed; everything else (incl. future models) = 1M.
+		if (model && /claude-fable-5(?!-\d)/i.test(model)) return 500000;
+		if (model && /claude-(opus-4-[678]|sonnet-4-6)/i.test(model)) return 500000;
+		if (model && /^claude-(?:[a-z]+-)?[1-4](?:-|$)/i.test(model)) return 200000;
+		return 1000000;
 	}
 
 	class CounterUI {
@@ -1355,7 +1361,13 @@
 				if (cur.parentElement === header) return cur;
 			}
 			const chatMenu = document.querySelector(CC.DOM.CHAT_MENU_TRIGGER);
-			if (!chatMenu) return null;
+			if (!chatMenu) {
+				// Title selector missing: place after the first child of chat-header
+				const hdr = document.querySelector(CC.DOM.CHAT_HEADER);
+				if (!hdr) return null;
+				const first = [...hdr.children].find((c) => c !== this.headerContainer && c.textContent.trim());
+				return first || null;
+			}
 			return chatMenu.closest(CC.DOM.CHAT_PROJECT_WRAPPER) || chatMenu.parentElement;
 		}
 
@@ -1436,6 +1448,30 @@
 			this.cacheTimeSpan.style.color = expiring ? CC.COLORS.AMBER_WARNING : this.getProgressChrome().boldColor;
 		}
 
+		// Red badge in the title bar when this chat's prompt cache has expired
+		_setColdBanner(show, totalTokens) {
+			if (!show) return; // warm cache or no chat: cachedDisplay is set elsewhere
+			if (!this.coldPill) {
+				const pill = document.createElement('span');
+				pill.className = 'cc-coldPill';
+				pill.setAttribute('role', 'status');
+				Object.assign(pill.style, {
+					background: '#ce2029', color: '#ffffff', borderRadius: '6px', padding: '2px 8px',
+					fontWeight: '700', whiteSpace: 'nowrap', cursor: 'help'
+				});
+				pill.textContent = '\u26a0 Cache expired: next message is expensive';
+				this.coldPill = pill;
+				this.coldTooltip = makeTooltip('');
+				setupTooltip(pill, this.coldTooltip, { topOffset: 10 });
+			}
+			const t = typeof totalTokens === 'number' ? ` (~${totalTokens.toLocaleString()} tokens of history)` : '';
+			this.coldTooltip.textContent =
+				`This chat's prompt cache has expired (last reply more than 60 minutes ago). ` +
+				`Your next message has to re-read the whole chat${t} plus the system prompt and uses a lot more of your limit. ` +
+				'For long chats, ask Claude for a summary and start a new chat instead.';
+			this.cachedDisplay.replaceChildren(this.coldPill);
+		}
+
 		setConversationMetrics(metrics = {}) {
 			const { totalTokens, cachedUntil, breakdown, model } = metrics;
 			this.pendingCache = false;
@@ -1445,6 +1481,7 @@
 				this.lengthDisplay.textContent = '';
 				this.cachedDisplay.textContent = '';
 				this.lastCachedUntilMs = null;
+				this._setColdBanner(false);
 				this._renderHeader();
 				return;
 			}
@@ -1490,10 +1527,12 @@
 				});
 				this._applyCacheColor();
 				this.cachedDisplay.replaceChildren(document.createTextNode('cached for '), this.cacheTimeSpan);
+				this._setColdBanner(false);
 			} else {
 				this.lastCachedUntilMs = null;
 				this.cacheTimeSpan = null;
 				this.cachedDisplay.textContent = '';
+				this._setColdBanner(typeof cachedUntil === 'number', totalTokens);
 			}
 
 			this._renderHeader();
@@ -1650,6 +1689,7 @@
 				this.cacheTimeSpan = null;
 				this.pendingCache = false;
 				this.cachedDisplay.textContent = '';
+				this._setColdBanner(true, this.metrics?.totalTokens);
 				this._renderHeader();
 			}
 

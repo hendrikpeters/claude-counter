@@ -5,7 +5,7 @@
 
 	// In-page settings dialog. Opened by right-clicking the counter, or from the extension's
 	// toolbar icon. Built with plain DOM so it works the same in the extension and the userscript.
-	const HOMEPAGE = 'https://github.com/swap407/claude-counter';
+	const HOMEPAGE = 'https://github.com/hendrikpeters/claude-counter';
 
 	const FIELDS = [
 		{ section: 'Display' },

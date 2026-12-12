@@ -13,14 +13,15 @@
 		CHAT_HEADER: '[data-testid="chat-header"]',
 		CHAT_TITLE: '[data-testid="chat-title-split"]',
 		// Either the legacy title menu or the newer split title button
-		HEADER_ANCHOR: '[data-testid="chat-menu-trigger"], [data-testid="chat-title-split"]',
+		// (chat-header as fallback in case claude.ai renames the title test id)
+		HEADER_ANCHOR: '[data-testid="chat-menu-trigger"], [data-testid="chat-title-split"], [data-testid="chat-header"]',
 		// Either the model selector or the editor (the composer host is derived from the editor)
 		USAGE_ANCHOR: '[data-testid="model-selector-dropdown"], [data-testid="chat-input"]',
 		BRIDGE_SCRIPT_ID: 'cc-bridge-script'
 	});
 
 	CC.CONST = Object.freeze({
-		CACHE_WINDOW_MS: 5 * 60 * 1000,
+		CACHE_WINDOW_MS: 60 * 60 * 1000, // claude.ai chat: measured ~60 min (test on 2026-12-12)
 		DEFAULT_CONTEXT_LIMIT_TOKENS: 200000,
 		STORAGE_PREFIX: 'claudeCounter:',
 		// Usage snapshots older than this are not shown after a reload
