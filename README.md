@@ -61,7 +61,7 @@ Fork of [swap407/claude-counter](https://github.com/swap407/claude-counter), whi
 ## What the display means
 
 - **cached for mm:ss:** while the timer runs, your next message is cheap. Every reply from Claude resets it to 60:00.
-- **⚠ Cache expired:** your next message re-reads the whole chat plus the system prompt. In long chats, ask Claude for a summary and start a new chat instead.
+- **⚠ Cache expired:** your next message re-reads the whole chat plus the system prompt at full price. This is a one-time cost; after that the chat is cached again. If you're switching topics, start a new chat instead, it skips the old history. Don't ask the old chat for a summary first: that message pays the full re-read too.
 - The token count is an estimate and excludes the system prompt, which adds a large fixed amount to every request.
 
 ## Troubleshooting

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Claude Counter (60-min cache)
 // @namespace    https://github.com/hendrikpeters/claude-counter
-// @version      0.5.6
+// @version      0.5.7
 // @description  Shows token count, cache timer, and usage bars on claude.ai.
 // @homepageURL  https://github.com/hendrikpeters/claude-counter
 // @updateURL    https://raw.githubusercontent.com/hendrikpeters/claude-counter/main/userscript/claude-counter.user.js
@@ -1467,8 +1467,8 @@
 			const t = typeof totalTokens === 'number' ? ` (~${totalTokens.toLocaleString()} tokens of history)` : '';
 			this.coldTooltip.textContent =
 				`This chat's prompt cache has expired (last reply more than 60 minutes ago). ` +
-				`Your next message has to re-read the whole chat${t} plus the system prompt and uses a lot more of your limit. ` +
-				'For long chats, ask Claude for a summary and start a new chat instead.';
+				`Your next message re-reads the whole chat${t} plus the system prompt at full price. ` +
+				'This is a one-time cost. If you are switching topics, start a new chat instead; it skips the old history.';
 			this.cachedDisplay.replaceChildren(this.coldPill);
 		}
 
